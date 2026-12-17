@@ -13,6 +13,10 @@ jobs:
       - name: checkout code
         uses: actions/checkout@v7
 
+      - name: get the upstream commit
+        id: upstream
+        run: echo "SHA=$(git ls-remote https://github.com/simple-login/app.git refs/heads/master | cut -f1)" >> "$GITHUB_OUTPUT"
+
       - name: Set up QEMU
         uses: docker/setup-qemu-action@v4
 
@@ -36,3 +40,5 @@ jobs:
           cache-from: type=gha
           cache-to: type=gha,mode=max
           context: .
+          build-args: |
+            SOURCE_COMMIT=${{ steps.upstream.outputs.SHA }}
