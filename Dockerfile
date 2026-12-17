@@ -2,8 +2,12 @@
 FROM node:10.17.0-alpine AS npm
 
 ARG VERSION=master
+# Upstream commit the source is built from. CI passes the current commit of the
+# branch here, so the cached clone layer below is rebuilt whenever upstream changes.
+ARG SOURCE_COMMIT=unknown
 
-RUN apk add git \
+RUN echo "Building simple-login/app ${VERSION} (${SOURCE_COMMIT})" \
+    && apk add git \
     && git clone --depth 1 -b "$(echo $VERSION | cut -d'-' -f1)" https://github.com/simple-login/app.git /src
 
 RUN mkdir -p /code/static \
